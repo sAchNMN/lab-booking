@@ -1,0 +1,104 @@
+:root {
+  --lab-bg: #f5f7fa;
+  --lab-text: #1f2733;
+  --lab-text-muted: #7a8698;
+  --lab-border: #e5e9f0;
+  --lab-primary: #185fa5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  color: var(--lab-text);
+  background: var(--lab-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--lab-primary);
+  text-decoration: none;
+}
+
+.page-header {
+  margin-bottom: 18px;
+}
+
+.page-header h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 600;
+  color: #042c53;
+}
+
+.page-header p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--lab-text-muted);
+}
+
+.panel {
+  background: #fff;
+  border: 1px solid var(--lab-border);
+  border-radius: 10px;
+  padding: 20px 22px;
+}
+
+.panel + .panel {
+  margin-top: 18px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.toolbar .spacer {
+  flex: 1;
+}
+
+.muted {
+  color: var(--lab-text-muted);
+  font-size: 13px;
+}
+
+/* 移动端适配：表格横向滚动，避免撑破布局 */
+@media (max-width: 768px) {
+  .panel {
+    padding: 16px 14px;
+  }
+
+  .el-table {
+    font-size: 13px;
+  }
+
+  /* 工具栏在窄屏下重新排布：搜索占满一行，两个下拉各占一半 */
+  .toolbar {
+    gap: 8px;
+  }
+
+  .toolbar > .el-input {
+    width: 100% !important;
+    flex: 1 1 100%;
+  }
+
+  .toolbar > .el-select {
+    flex: 1 1 calc(50% - 4px);
+    width: auto !important;
+  }
+
+  .toolbar .spacer {
+    display: none;
+  }
+}

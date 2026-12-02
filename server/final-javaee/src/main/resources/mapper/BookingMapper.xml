@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lab.javaee.mapper.BookingMapper">
+
+    <select id="selectBookingPage" resultType="com.lab.common.entity.Booking">
+        SELECT b.id,
+               b.device_id,
+               b.user_id,
+               b.start_time,
+               b.end_time,
+               b.purpose,
+               b.status,
+               b.version,
+               b.audit_remark,
+               b.create_time,
+               b.update_time,
+               d.name AS device_name,
+               d.code AS device_code,
+               d.location AS device_location,
+               u.real_name AS user_name
+        FROM booking b
+        LEFT JOIN device d ON d.id = b.device_id
+        LEFT JOIN sys_user u ON u.id = b.user_id
+        <where>
+            <if test="q.userId != null">
+                AND b.user_id = #{q.userId}
+            </if>
+            <if test="q.deviceId != null">
+                AND b.device_id = #{q.deviceId}
+            </if>
+            <if test="q.status != null">
+                AND b.status = #{q.status}
+            </if>
+            <if test="q.keyword != null and q.keyword != ''">
+                AND (d.name LIKE CONCAT('%', #{q.keyword}, '%')
+                OR u.real_name LIKE CONCAT('%', #{q.keyword}, '%')
+                OR b.purpose LIKE CONCAT('%', #{q.keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY b.create_time DESC
+    </select>
+
+    <select id="countOverlap" resultType="int">
+        SELECT COUNT(1)
+        FROM booking
+        WHERE device_id = #{deviceId}
+          AND status IN (0, 1)
+          AND start_time &lt; #{endTime}
+          AND end_time &gt; #{startTime}
+        <if test="excludeId != null">
+            AND id != #{excludeId}
+        </if>
+    </select>
+
+    <select id="statusStats" resultType="com.lab.common.vo.NameValue">
+        SELECT CASE status
+                   WHEN 0 THEN '待审批'
+                   WHEN 1 THEN '已通过'
+                   WHEN 2 THEN '已驳回'
+                   WHEN 3 THEN '已取消'
+                   ELSE '已完成'
+                   END        AS name,
+               COUNT(1)       AS value
+        FROM booking
+        GROUP BY status
+        ORDER BY status
+    </select>
+
+    <select id="deviceRank" resultType="com.lab.common.vo.NameValue">
+        SELECT d.name        AS name,
+               COUNT(b.id)   AS value
+        FROM device d
+        LEFT JOIN booking b ON b.device_id = d.id
+        GROUP BY d.id, d.name
+        ORDER BY value DESC, d.id ASC
+        LIMIT 5
+    </select>
+
+    <select id="countToday" resultType="long">
+        SELECT COUNT(1)
+        FROM booking
+        WHERE create_time &gt;= #{start}
+          AND create_time &lt; #{end}
+    </select>
+
+    <select id="selectOccupied" resultType="com.lab.common.vo.OccupiedSlot">
+        SELECT start_time,
+               end_time,
+               status
+        FROM booking
+        WHERE device_id = #{deviceId}
+          AND status IN (0, 1)
+          AND end_time &gt; #{from}
+        ORDER BY start_time ASC
+        LIMIT 20
+    </select>
+
+</mapper>

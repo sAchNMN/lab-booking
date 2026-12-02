@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lab.javaee.mapper.DeviceMapper">
+
+    <select id="selectDevicePage" resultType="com.lab.common.entity.Device">
+        SELECT d.id,
+               d.code,
+               d.name,
+               d.category_id,
+               d.location,
+               d.status,
+               d.description,
+               d.image,
+               d.create_time,
+               d.update_time,
+               c.name AS category_name
+        FROM device d
+        LEFT JOIN category c ON c.id = d.category_id
+        <where>
+            <if test="q.keyword != null and q.keyword != ''">
+                AND (d.name LIKE CONCAT('%', #{q.keyword}, '%')
+                OR d.code LIKE CONCAT('%', #{q.keyword}, '%')
+                OR d.location LIKE CONCAT('%', #{q.keyword}, '%'))
+            </if>
+            <if test="q.categoryId != null">
+                AND d.category_id = #{q.categoryId}
+            </if>
+            <if test="q.status != null">
+                AND d.status = #{q.status}
+            </if>
+        </where>
+        ORDER BY d.id ASC
+    </select>
+
+</mapper>
