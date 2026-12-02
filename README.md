@@ -2,6 +2,8 @@
 
 一个业务，三种技术视角。同一个业务需求用三套技术栈实现，分别对应 **JavaWeb**、**JavaEE**、**Web 前端框架** 三门课程的期末答辩。
 
+仓库：<https://github.com/sAchNMN/lab-booking>
+
 ```
 浏览器 ──> Vue 3 前端 ──> Spring Boot API ──┐
                        └─> 原生 Servlet ────┴─> MySQL 8 (lab_booking)
@@ -84,6 +86,8 @@ finalProject/
 
 - `server/final-javaee/src/main/resources/application.yml` 的 `spring.datasource.password`
 - `server/final-javaweb/src/main/resources/jdbc.properties` 的 `jdbc.password`
+
+> 本仓库是公开的，数据库密码和 `lab.jwt.secret` 都以明文提交，仅作本地演示用。真要部署到公网，请改成环境变量注入。
 
 ### 2. 后端（Spring Boot）
 
